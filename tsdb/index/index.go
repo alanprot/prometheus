@@ -1190,6 +1190,16 @@ func NewSymbols(bs ByteSlice, version, off int) (*Symbols, error) {
 	return s, nil
 }
 
+// NewSymbolsFromOffsets rebuilds Symbols from state returned by SampledOffsets, without walking the table.
+func NewSymbolsFromOffsets(bs ByteSlice, version, off int, offsets []int, seen int) *Symbols {
+	return &Symbols{bs: bs, version: version, off: off, offsets: offsets, seen: seen}
+}
+
+// SampledOffsets returns the table offset, the sampled symbol offsets and the symbol count.
+func (s Symbols) SampledOffsets() (off int, offsets []int, seen int) {
+	return s.off, s.offsets, s.seen
+}
+
 func (s Symbols) Lookup(o uint32) (string, error) {
 	d := encoding.Decbuf{
 		B: s.bs.Range(0, s.bs.Len()),
